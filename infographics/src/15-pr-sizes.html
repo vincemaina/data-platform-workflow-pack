@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>15-pr-sizes</title><style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Inter,"Noto Sans","Segoe UI",system-ui,sans-serif;color:#121A28;padding:72px 96px;
+background:radial-gradient(1100px 700px at 8% -10%,rgba(110,130,255,.28),transparent 60%),radial-gradient(900px 600px at 105% 5%,rgba(190,140,255,.2),transparent 55%),radial-gradient(1000px 800px at 70% 115%,rgba(240,185,120,.2),transparent 60%),#F2F4FA;display:flex;flex-direction:column}
+.k{font-size:24px;font-weight:600;color:#2B4FB8;letter-spacing:.02em;margin-bottom:10px}
+h1{font-size:58px;font-weight:650;letter-spacing:-.03em;line-height:1.05}
+.g{background:linear-gradient(115deg,#142046 10%,#2B4FB8 55%,#7B5BE0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:26px;color:#5E6779;margin-top:14px;max-width:1500px;line-height:1.35}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:28px;margin-top:36px}
+.row{display:flex;gap:22px;align-items:stretch}
+.c{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);border-radius:22px;padding:26px 26px;box-shadow:0 12px 40px rgba(40,50,120,.10);position:relative}
+.c h3{font-size:27px;font-weight:650;letter-spacing:-.01em;margin-bottom:10px}
+.c p,.c li{font-size:21px;color:#4A5366;line-height:1.4}
+.c ul{padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.n{position:absolute;top:-16px;left:-12px;width:42px;height:42px;border-radius:50%;background:#2B4FB8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:21px}
+.ar{align-self:center;font-size:44px;color:#6A4BD6;flex:none}
+.m{font-family:"JetBrains Mono","Fira Code","DejaVu Sans Mono",monospace}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:#E8ECF7;border-radius:6px;padding:1px 7px;color:#22305F}
+.band{border-radius:18px;padding:20px 28px;font-size:23px;background:linear-gradient(115deg,rgba(43,79,184,.10),rgba(123,91,224,.12));border:1px solid rgba(255,255,255,.9);color:#22305F}
+.band b{color:#121A28}
+.tag{display:inline-block;font-size:17px;font-weight:600;padding:4px 12px;border-radius:999px;background:#E6EBFA;color:#2B4FB8;margin:0 6px 6px 0}
+.ok{background:#E3F4EA;color:#1F7A4D}.warn{background:#FBEFE0;color:#9A5B12}.bad{background:#FBE7E6;color:#B23A34}
+.lane{font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7A83A0}
+.f1{flex:1}.f2{flex:2}
+.dim{color:#7A83A0}
+</style></head><body><div class="k">Reviewable by design</div><h1>What a change <span class="g">actually looks like</span></h1><p class="sub">Real pull requests from the prototype. Most are a single file or folder and under 100 lines, so a reviewer can read every line.</p><div class="main"><div class="c" style="padding:10px 0"><table style="width:100%;border-collapse:collapse;font-size:24px">
+<tr class="lane" style="text-align:left"><th style="padding:14px 30px">Pull request</th><th>What it does</th><th style="text-align:right">Files</th><th style="text-align:right;padding-right:30px">Lines</th></tr>
+<tr style="border-top:1px solid #E3E7F0"><td style="padding:16px 30px"><span class="dim">#40</span> <b>Dashboard: Range review</b></td><td style="color:#4A5366">a new dashboard</td><td style="text-align:right">1</td><td class="m" style="text-align:right;padding-right:30px"><span style="color:#1F7A4D">+67</span></td></tr><tr style="border-top:1px solid #E3E7F0"><td style="padding:16px 30px"><span class="dim">#38</span> <b>New job: bank_holidays</b></td><td style="color:#4A5366">a new scheduled Python job</td><td style="text-align:right">5</td><td class="m" style="text-align:right;padding-right:30px"><span style="color:#1F7A4D">+108</span> <span style="color:#B23A34">−1</span></td></tr><tr style="border-top:1px solid #E3E7F0"><td style="padding:16px 30px"><span class="dim">#32</span> <b>Add a demo bucket</b></td><td style="color:#4A5366">a new storage bucket</td><td style="text-align:right">3</td><td class="m" style="text-align:right;padding-right:30px"><span style="color:#1F7A4D">+42</span></td></tr><tr style="border-top:1px solid #E3E7F0"><td style="padding:16px 30px"><span class="dim">#36</span> <b>Remove the demo bucket</b></td><td style="color:#4A5366">delete it again</td><td style="text-align:right">3</td><td class="m" style="text-align:right;padding-right:30px"><span style="color:#1F7A4D">+10</span> <span style="color:#B23A34">−27</span></td></tr><tr style="border-top:1px solid #E3E7F0"><td style="padding:16px 30px"><span class="dim">#39</span> <b>Mock data: an outdoor gear store</b></td><td style="color:#4A5366">rename a column through every layer</td><td style="text-align:right">11</td><td class="m" style="text-align:right;padding-right:30px"><span style="color:#1F7A4D">+56</span> <span style="color:#B23A34">−31</span></td></tr><tr style="border-top:1px solid #E3E7F0"><td style="padding:16px 30px"><span class="dim">#28</span> <b>New dashboard: Basket health</b></td><td style="color:#4A5366">a new dashboard</td><td style="text-align:right">1</td><td class="m" style="text-align:right;padding-right:30px"><span style="color:#1F7A4D">+73</span></td></tr></table></div></div></body></html>

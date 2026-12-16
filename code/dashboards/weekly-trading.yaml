@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../.schema/sales.json
+# $schema: ../.schema/sales.json
+# The numbers reviewed in the weekly trading meeting. Made-up data.
+title: Weekly trading
+description: Headline trading for the weekly trading meeting. Sales figures count completed orders only.
+owner: Data team
+status: live
+viewers:
+  - group:trading@example.com
+  - group:leadership@example.com
+  - group:data@example.com
+pinned_for:
+  - group:trading@example.com
+source: sales
+
+filters:
+  - field: order_date
+    label: Period
+    type: date
+    default: last_12_weeks
+  - field: channel
+  - field: region
+
+blocks:
+  - type: kpi
+    title: Net sales
+    measure: net_sales
+    compare: last_year
+    trend: order_week
+    width: 3
+  - type: kpi
+    title: Orders
+    measure: orders
+    compare: last_year
+    trend: order_week
+    width: 3
+  - type: kpi
+    title: Average order value
+    measure: aov
+    compare: last_year
+    trend: order_week
+    width: 3
+  - type: kpi
+    title: Discount rate
+    measure: discount_rate
+    compare: last_year
+    width: 3
+
+  - type: line
+    title: Net sales by week
+    x: order_week
+    y: net_sales
+    series: channel
+    width: 7
+  - type: bar
+    title: Net sales by region
+    x: order_week
+    y: net_sales
+    series: channel
+    width: 5
+    stacked: true
+
+  - type: bar
+    title: Net sales by collection
+    x: collection
+    y: net_sales
+    horizontal: true
+    labels: true
+    # Switches in the tile: viewers can change what the bars are, and what's measured. This block only.
+    controls:
+      - switch: dimension
+        options: [collection, category, tier]
+      - switch: measure
+        options: [net_sales, units]
+    width: 5
+  - type: table
+    title: Top products
+    dimensions: [product, tier]
+    measures: [net_sales, units, aov]
+    limit: 10
+    width: 7
+  # A custom block: the calendar is drawn by weekly-trading.calendar.html, from the rows Iris gives it.
+  - type: html
+    title: Net sales by day
+    description: One square per day, darker for more sales. Hover a day for the figure.
+    file: weekly-trading.calendar.html
+    dimensions: [order_date]
+    measures: [net_sales]
+    limit: 400
+    height: 200
+    width: 12

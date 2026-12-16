@@ -1,0 +1,96 @@
+name: dbt
+
+# On PRs touching dbt/: build every model and run every test in dataset dbt_ci, as dbt-ci (WIF, writes dbt_ci only),
+# then comment the result on the PR. Broken SQL or failing tests can't slip into main unnoticed.
+# Production dbt runs are a scheduled Cloud Run job, not this workflow.
+
+on:
+  pull_request:
+    paths: ["dbt/**", ".github/workflows/dbt.yml"]
+
+# dbt_ci is one shared dataset: one PR build at a time, so builds don't overwrite each other mid-run.
+concurrency:
+  group: dbt-ci
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: projects/967546273653/locations/global/workloadIdentityPools/github/providers/github-actions
+  DBT_TARGET: ci
+
+defaults:
+  run:
+    working-directory: dbt
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: dbt-ci@mv-data-platform-prototype.iam.gserviceaccount.com
+
+      - uses: astral-sh/setup-uv@v10.4.2 # this action publishes no floating major tag; pin the release
+        with:
+          working-directory: dbt
+
+      - run: uv sync --locked
+
+      - name: dbt build (target ci -> dataset dbt_ci)
+        id: build
+        run: |
+          set +e
+          uv run dbt build --profiles-dir . 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: Source freshness (informational)
+        if: always() && steps.build.outcome != 'skipped'
+        run: uv run dbt source freshness --profiles-dir . 2>&1 | tee freshness.log || true
+
+      - name: Comment result on PR
+        if: always() && steps.build.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.build.outputs.exitcode }}
+        run: |
+          strip() { sed -r 's/\x1B\[[0-9;]*[mK]//g'; }
+          summary=$(strip < build.log | grep -oE 'PASS=[0-9]+ WARN=[0-9]+ ERROR=[0-9]+ SKIP=[0-9]+' | tail -1)
+          if [ "$CODE" = "0" ]; then status="✅ Passed"; else status="❌ Failed"; fi
+          {
+            echo "### dbt build (dataset \`dbt_ci\`) — $status"
+            echo ""
+            echo "\`${summary:-no summary}\`"
+            echo ""
+            fails=$(strip < build.log | grep -E '(ERROR|FAIL|WARN) [0-9]+ ' | grep -vE 'PASS=' | head -20)
+            if [ -n "$fails" ]; then
+              echo "**Failures / warnings:**"
+              echo '```'
+              echo "$fails"
+              echo '```'
+            fi
+            echo "<details><summary>Source freshness</summary>"
+            echo ""
+            echo '```'
+            strip < freshness.log | grep -E '(PASS|WARN|ERROR|ERROR STALE) +freshness of' | sed -E 's/^[0-9:]+ +//' | tail -15
+            echo '```'
+            echo "</details>"
+            echo ""
+            echo "<sub>Commit ${{ github.event.pull_request.head.sha }} · run ${{ github.run_id }}</sub>"
+          } > comment.md
+          # Separate marker from the Terraform comment: edit our own last dbt comment, else create one
+          id=$(gh api repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments \
+                --jq '[.[] | select(.body | startswith("### dbt build"))] | last | .id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH repos/${{ github.repository }}/issues/comments/$id -F body=@comment.md > /dev/null
+          else
+            gh pr comment ${{ github.event.pull_request.number }} --body-file comment.md
+          fi

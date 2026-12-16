@@ -1,0 +1,67 @@
+name: dashboard preview
+
+# On PRs touching dashboards/ or access/: comment links that open each changed dashboard on bi-platform at this
+# PR's branch (?ref=<branch>). bi-platform reads dashboards from git, so the preview is live as soon as the branch
+# is pushed. No build, no GCP credentials. Merging to main is what publishes.
+
+on:
+  pull_request:
+    paths: ["dashboards/**", "access/**", ".github/workflows/dashboard-preview.yml"]
+
+env:
+  SITE: https://bi-platform-967546273653.europe-west2.run.app
+
+jobs:
+  links:
+    # Fork PRs: their branches aren't in this repo (bi-platform can't read them) and their token can't comment.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment preview links on PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}  # via env, never inlined: branch names are user input
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          ref=$(jq -rn --arg r "$BRANCH" '$r|@uri')
+          files=$(gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files" --jq '.[] | "\(.status)\t\(.filename)"')
+          link() { echo "$SITE/?ref=$ref#/d/$1"; }
+          {
+            echo "### Dashboard preview"
+            echo ""
+            echo "This branch is live on bi-platform with \`?ref=\` (sign-in needed). It updates with every push. Merging publishes it."
+            echo ""
+            dash=$(echo "$files" | grep -P '\tdashboards/.+\.ya?ml$' || true)
+            if [ -n "$dash" ]; then
+              echo "| Dashboard | Change | Preview |"
+              echo "|---|---|---|"
+              echo "$dash" | while IFS=$'\t' read -r status path; do
+                name=$(basename "$path"); name=${name%.*}
+                if [ "$status" = "removed" ]; then
+                  echo "| \`$path\` | removed | (gone once merged) |"
+                elif [ "$status" = "added" ]; then
+                  echo "| \`$path\` | **new** | [open]($(link "$name")) |"
+                else
+                  echo "| \`$path\` | $status | [open]($(link "$name")) · [live version]($SITE/#/d/$name) |"
+                fi
+              done
+            else
+              echo "No dashboard YAML changed. [Open the site at this branch]($SITE/?ref=$ref)."
+            fi
+            if echo "$files" | grep -qP '\taccess/'; then
+              echo ""
+              echo "⚠️ **\`access/\` changed.** Group membership is always read from \`main\`, so these changes take effect only after merge. A branch can't grant itself access."
+            fi
+            echo ""
+            echo "<sub>Commit $SHA</sub>"
+          } > comment.md
+          id=$(gh api "repos/${{ github.repository }}/issues/$PR/comments" \
+                --jq '[.[] | select(.body | startswith("### Dashboard preview"))] | last | .id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$id" -F body=@comment.md > /dev/null
+          else
+            gh pr comment "$PR" --repo "${{ github.repository }}" --body-file comment.md
+          fi

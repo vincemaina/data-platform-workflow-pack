@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><title>04-dashboard-behind-the-scenes</title><style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Inter,"Noto Sans","Segoe UI",system-ui,sans-serif;color:#121A28;padding:72px 96px;
+background:radial-gradient(1100px 700px at 8% -10%,rgba(110,130,255,.28),transparent 60%),radial-gradient(900px 600px at 105% 5%,rgba(190,140,255,.2),transparent 55%),radial-gradient(1000px 800px at 70% 115%,rgba(240,185,120,.2),transparent 60%),#F2F4FA;display:flex;flex-direction:column}
+.k{font-size:24px;font-weight:600;color:#2B4FB8;letter-spacing:.02em;margin-bottom:10px}
+h1{font-size:58px;font-weight:650;letter-spacing:-.03em;line-height:1.05}
+.g{background:linear-gradient(115deg,#142046 10%,#2B4FB8 55%,#7B5BE0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:26px;color:#5E6779;margin-top:14px;max-width:1500px;line-height:1.35}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:28px;margin-top:36px}
+.row{display:flex;gap:22px;align-items:stretch}
+.c{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);border-radius:22px;padding:26px 26px;box-shadow:0 12px 40px rgba(40,50,120,.10);position:relative}
+.c h3{font-size:27px;font-weight:650;letter-spacing:-.01em;margin-bottom:10px}
+.c p,.c li{font-size:21px;color:#4A5366;line-height:1.4}
+.c ul{padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.n{position:absolute;top:-16px;left:-12px;width:42px;height:42px;border-radius:50%;background:#2B4FB8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:21px}
+.ar{align-self:center;font-size:44px;color:#6A4BD6;flex:none}
+.m{font-family:"JetBrains Mono","Fira Code","DejaVu Sans Mono",monospace}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:#E8ECF7;border-radius:6px;padding:1px 7px;color:#22305F}
+.band{border-radius:18px;padding:20px 28px;font-size:23px;background:linear-gradient(115deg,rgba(43,79,184,.10),rgba(123,91,224,.12));border:1px solid rgba(255,255,255,.9);color:#22305F}
+.band b{color:#121A28}
+.tag{display:inline-block;font-size:17px;font-weight:600;padding:4px 12px;border-radius:999px;background:#E6EBFA;color:#2B4FB8;margin:0 6px 6px 0}
+.ok{background:#E3F4EA;color:#1F7A4D}.warn{background:#FBEFE0;color:#9A5B12}.bad{background:#FBE7E6;color:#B23A34}
+.lane{font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7A83A0}
+.f1{flex:1}.f2{flex:2}
+.dim{color:#7A83A0}
+</style></head><body><div class="k">Behind the scenes</div><h1>A dashboard is a file. <span class="g">A PR is its preview.</span></h1><p class="sub">No build step and no deploy step for dashboards: the BI site reads them from git.</p><div class="main"><div class="row"><div class="c f1"><div class="n">1</div><h3>Write the YAML</h3><p><code>dashboards/product/range-review.yaml</code>: blocks name metrics from the semantic layer. No SQL.</p></div><div class="ar">→</div><div class="c f1"><div class="n">2</div><h3>PR gets a link</h3><p>A bot comments a preview link: the live site, pointed at this branch (<code>?ref=branch</code>).</p></div><div class="ar">→</div><div class="c f1"><div class="n">3</div><h3>Real data, real layout</h3><p>The site reads the YAML from the branch, asks Cube for the metrics, Cube queries BigQuery.</p></div><div class="ar">→</div><div class="c f1"><div class="n">4</div><h3>Merge</h3><p>The live site re-reads <code>main</code> within about 30 seconds. Everyone sees it.</p></div></div>
+<div class="row"><div class="c f1"><h3>Reviewers don't need a laptop setup</h3><p>Anyone signed in can open the preview link from the PR and see exactly what will ship.</p></div>
+<div class="c f1"><h3>Access can't be self-granted</h3><p>Who-can-see-what is always read from <code>main</code>, so a branch can't give itself access.</p></div>
+<div class="c f1"><h3>A check runs on every PR</h3><p>The same validator runs locally and in CI: unknown metrics or bad layouts fail before merge.</p></div></div></div></body></html>

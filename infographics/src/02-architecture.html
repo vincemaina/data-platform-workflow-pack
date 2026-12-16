@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>02-architecture</title><style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Inter,"Noto Sans","Segoe UI",system-ui,sans-serif;color:#121A28;padding:72px 96px;
+background:radial-gradient(1100px 700px at 8% -10%,rgba(110,130,255,.28),transparent 60%),radial-gradient(900px 600px at 105% 5%,rgba(190,140,255,.2),transparent 55%),radial-gradient(1000px 800px at 70% 115%,rgba(240,185,120,.2),transparent 60%),#F2F4FA;display:flex;flex-direction:column}
+.k{font-size:24px;font-weight:600;color:#2B4FB8;letter-spacing:.02em;margin-bottom:10px}
+h1{font-size:58px;font-weight:650;letter-spacing:-.03em;line-height:1.05}
+.g{background:linear-gradient(115deg,#142046 10%,#2B4FB8 55%,#7B5BE0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:26px;color:#5E6779;margin-top:14px;max-width:1500px;line-height:1.35}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:28px;margin-top:36px}
+.row{display:flex;gap:22px;align-items:stretch}
+.c{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);border-radius:22px;padding:26px 26px;box-shadow:0 12px 40px rgba(40,50,120,.10);position:relative}
+.c h3{font-size:27px;font-weight:650;letter-spacing:-.01em;margin-bottom:10px}
+.c p,.c li{font-size:21px;color:#4A5366;line-height:1.4}
+.c ul{padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.n{position:absolute;top:-16px;left:-12px;width:42px;height:42px;border-radius:50%;background:#2B4FB8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:21px}
+.ar{align-self:center;font-size:44px;color:#6A4BD6;flex:none}
+.m{font-family:"JetBrains Mono","Fira Code","DejaVu Sans Mono",monospace}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:#E8ECF7;border-radius:6px;padding:1px 7px;color:#22305F}
+.band{border-radius:18px;padding:20px 28px;font-size:23px;background:linear-gradient(115deg,rgba(43,79,184,.10),rgba(123,91,224,.12));border:1px solid rgba(255,255,255,.9);color:#22305F}
+.band b{color:#121A28}
+.tag{display:inline-block;font-size:17px;font-weight:600;padding:4px 12px;border-radius:999px;background:#E6EBFA;color:#2B4FB8;margin:0 6px 6px 0}
+.ok{background:#E3F4EA;color:#1F7A4D}.warn{background:#FBEFE0;color:#9A5B12}.bad{background:#FBE7E6;color:#B23A34}
+.lane{font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7A83A0}
+.f1{flex:1}.f2{flex:2}
+.dim{color:#7A83A0}
+</style></head><body><div class="k">How it fits together</div><h1>One repo <span class="g">describes the whole platform</span></h1><p class="sub">Each folder becomes something real in Google Cloud. Data flows left to right along the bottom.</p><div class="main">
+<div class="row"><div class="c f1"><div class="m" style="font-size:28px;font-weight:700;color:#2B4FB8">infra/</div><span class="tag">Terraform</span><p>Every GCP resource: BigQuery datasets, Cloud Run, IAM, schedules, budget</p></div><div class="c f1"><div class="m" style="font-size:28px;font-weight:700;color:#2B4FB8">jobs/</div><span class="tag">Python</span><p>One folder = one scheduled Cloud Run job that loads raw data</p></div><div class="c f1"><div class="m" style="font-size:28px;font-weight:700;color:#2B4FB8">dbt/</div><span class="tag">SQL</span><p>Models and tests: raw → staging → marts, run on a schedule</p></div><div class="c f1"><div class="m" style="font-size:28px;font-weight:700;color:#2B4FB8">cube/</div><span class="tag">YAML</span><p>The semantic layer: every metric defined once</p></div><div class="c f1"><div class="m" style="font-size:28px;font-weight:700;color:#2B4FB8">dashboards/</div><span class="tag">YAML</span><p>Dashboards, read straight from git by the BI site</p></div><div class="c f1"><div class="m" style="font-size:28px;font-weight:700;color:#2B4FB8">access/</div><span class="tag">YAML</span><p>Groups: who can see which dashboards</p></div></div>
+<div class="lane">The data path</div>
+<div class="row"><div class="c f1"><h3>Sources</h3><p>APIs, files, made-up shop</p></div><div class="ar">→</div><div class="c f1"><h3>Jobs</h3><p>Cloud Run, on a schedule</p></div><div class="ar">→</div><div class="c f1"><h3>raw</h3><p>BigQuery</p></div><div class="ar">→</div><div class="c f1"><h3>dbt</h3><p>staging → marts</p></div><div class="ar">→</div><div class="c f1"><h3>Cube</h3><p>metrics, cached</p></div><div class="ar">→</div><div class="c f1"><h3>Iris</h3><p>the BI site, behind Google sign-in</p></div></div>
+<div class="band">CI in <code>.github/workflows/</code>: <b>plan</b> on every PR, <b>build + apply</b> on merge. Signs in to GCP with Workload Identity Federation: no service account keys anywhere.</div></div></body></html>

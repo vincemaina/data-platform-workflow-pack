@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../.schema/sales.json
+# $schema: ../.schema/sales.json
+title: Store operations
+description: Orders, cancellations and refunds by store. For the retail team.
+owner: Data team
+status: live
+viewers:
+  - group:retail@example.com
+  - group:data@example.com
+pinned_for:
+  - group:retail@example.com
+source: sales
+
+filters:
+  - field: order_date
+    label: Period
+    type: date
+    default: last_4_weeks
+  - field: store
+
+blocks:
+  - type: kpi
+    title: All orders
+    measure: all_orders
+    compare: previous_period
+    width: 4
+  - type: kpi
+    title: Cancellation rate
+    measure: cancellation_rate
+    compare: previous_period
+    width: 4
+  - type: kpi
+    title: Refund rate
+    measure: refund_rate
+    compare: previous_period
+    width: 4
+
+  - type: table
+    title: By store
+    dimensions: [store, channel, region]
+    measures: [all_orders, orders, net_sales, cancellation_rate, refund_rate]
+    sort: all_orders desc
+    width: 12
+
+  - type: text
+    title: About these numbers
+    markdown: |
+      **All orders** counts every order, including cancelled and refunded ones. **Orders** counts completed orders
+      only. Cancellation and refund rates are shares of all orders.
+    width: 12

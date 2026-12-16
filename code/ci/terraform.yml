@@ -1,0 +1,199 @@
+name: terraform
+
+# PR   -> plan as tf-plan (read-only), post the plan as a PR comment
+# main -> build changed job images as ci-image-push, then apply as tf-apply
+#         (GCP only lets main use those two identities)
+
+on:
+  pull_request:
+    paths: ["infra/**", "jobs/**", "dbt/**", "cube/**", "scripts/**", ".github/workflows/terraform.yml"]
+  push:
+    branches: [main]
+    paths: ["infra/**", "jobs/**", "dbt/**", "cube/**", "scripts/**", ".github/workflows/terraform.yml"]
+  workflow_dispatch: # manual "run build + apply on main" button
+
+# One Terraform run at a time (state is also locked, but queueing is friendlier than lock errors).
+# Never cancel an in-progress run: a half-finished apply is worse than a slow one.
+concurrency:
+  group: terraform
+  cancel-in-progress: false
+
+env:
+  TF_VERSION: "1.17.3"
+  WIF_PROVIDER: projects/967546273653/locations/global/workloadIdentityPools/github/providers/github-actions
+  TF_IN_AUTOMATION: "true"
+
+defaults:
+  run:
+    working-directory: infra
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write       # lets the job request GitHub's OIDC token (the WIF credential)
+      pull-requests: write  # post the plan comment
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: tf-plan@mv-data-platform-prototype.iam.gserviceaccount.com
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - run: terraform fmt -check -recursive
+      - name: Image tags for jobs
+        run: echo "TF_VAR_job_image_tags=$(../scripts/job-image-tags.sh)" >> "$GITHUB_ENV"
+      - run: terraform init -input=false
+      - run: terraform validate -no-color
+
+      - name: terraform plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -input=false -no-color -lock-timeout=5m -detailed-exitcode -out=tfplan > plan.log 2>&1
+          code=$?
+          set -e
+          cat plan.log
+          # -detailed-exitcode: 0 = no changes, 2 = changes, 1 = error
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 1 ]; then exit 1; fi
+
+      - name: Comment plan on PR
+        if: always() && steps.plan.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.plan.outputs.exitcode }}
+        run: |
+          case "$CODE" in
+            0) status="✅ No changes" ;;
+            2) status="📝 Changes to apply on merge" ;;
+            *) status="❌ Plan failed" ;;
+          esac
+          {
+            echo "### Terraform plan — $status"
+            echo ""
+            echo "\`$(grep -E '^(Plan:|No changes)' plan.log | head -1)\`"
+            echo ""
+            # One line per resource, so the comment says what changes without opening anything.
+            grep -E '^  # .* (will|must) be ' plan.log | sed -E 's/^  # //' | while read -r line; do
+              res=${line%% *}; what=${line#* }
+              case "$what" in
+                *"will be created"*) icon="🟢" ;;
+                *"will be destroyed"*|*"must be replaced"*) icon="🔴" ;;
+                *) icon="🟡" ;;
+              esac
+              echo "- $icon \`$res\` $what"
+            done
+            echo ""
+            echo "<details><summary>Full plan</summary>"
+            echo ""
+            if [ "$CODE" = "2" ]; then
+              # The saved plan, without the "Refreshing state…" noise. Signs moved to the start of the line,
+              # so GitHub's diff highlighting colours additions green and removals red.
+              echo '```diff'
+              terraform show -no-color tfplan | sed -E 's/^( *)([-+~]) /\2\1 /' | head -c 60000
+            else
+              echo '```'
+              # GitHub comments max out at 65,536 chars
+              tail -c 60000 plan.log
+            fi
+            echo '```'
+            echo "</details>"
+            echo ""
+            echo "<sub>Commit ${{ github.event.pull_request.head.sha }} · run ${{ github.run_id }}</sub>"
+          } > comment.md
+          # Edit our own previous plan comment (matched by its heading) instead of piling up a new one per push.
+          # (Not --edit-last: other workflows, e.g. dbt, comment as the same bot.)
+          id=$(gh api repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments \
+                --jq '[.[] | select(.body | startswith("### Terraform plan"))] | last | .id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH repos/${{ github.repository }}/issues/comments/$id -F body=@comment.md > /dev/null
+          else
+            gh pr comment ${{ github.event.pull_request.number }} --body-file comment.md
+          fi
+
+  build:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: .
+    env:
+      REGISTRY: europe-west2-docker.pkg.dev/mv-data-platform-prototype/jobs
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history: image tags come from git log (scripts/job-image-tags.sh)
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ci-image-push@mv-data-platform-prototype.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build and push changed job images
+        run: |
+          if ! err=$(gcloud artifacts repositories describe jobs --location=europe-west2 2>&1 >/dev/null); then
+            echo "$err"
+            echo "::warning::Registry 'jobs' not reachable (first deploy, or IAM still propagating?). Skipping build; re-run this workflow once apply has created it."
+            exit 0
+          fi
+          gcloud auth configure-docker europe-west2-docker.pkg.dev --quiet
+
+          for job in $(scripts/job-image-tags.sh | jq -r 'keys[]'); do
+            tag=$(scripts/job-image-tags.sh | jq -r --arg j "$job" '.[$j]')
+            image="$REGISTRY/$job:$tag"
+            if gcloud artifacts docker images describe "$image" >/dev/null 2>&1; then
+              echo "✔ $job: $tag already built"
+              continue
+            fi
+            ctx="jobs/$job"
+            [ -d "$ctx" ] || ctx="$job"                         # platform images (e.g. dbt/) live at the repo root
+            dockerfile="$ctx/Dockerfile"
+            [ -f "$dockerfile" ] || dockerfile="jobs/Dockerfile" # shared default for jobs
+            echo "▶ building $image (using $dockerfile)"
+            docker build -f "$dockerfile" -t "$image" "$ctx"
+            docker push "$image"
+          done
+
+  apply:
+    needs: build # images must exist before Terraform points jobs at them
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: tf-apply@mv-data-platform-prototype.iam.gserviceaccount.com
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Image tags for jobs
+        run: echo "TF_VAR_job_image_tags=$(../scripts/job-image-tags.sh)" >> "$GITHUB_ENV"
+      - run: terraform init -input=false
+      - run: terraform plan -input=false -no-color -lock-timeout=5m -out=tfplan
+      - run: terraform apply -input=false -no-color tfplan

@@ -1,0 +1,10 @@
+# Deployment settings for this job. Every key is optional; defaults are in jobs/README.md.
+description: UK bank holidays from GOV.UK -> raw.bank_holidays
+
+schedule: "0 6 * * 1" # Mondays 06:00; the list changes a few times a year
+timezone: Europe/London
+
+env:
+  BQ_TABLE: mv-data-platform-prototype.raw.bank_holidays
+
+bigquery_write_datasets: [raw]

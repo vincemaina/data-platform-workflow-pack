@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>07-terraform-benefits</title><style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Inter,"Noto Sans","Segoe UI",system-ui,sans-serif;color:#121A28;padding:72px 96px;
+background:radial-gradient(1100px 700px at 8% -10%,rgba(110,130,255,.28),transparent 60%),radial-gradient(900px 600px at 105% 5%,rgba(190,140,255,.2),transparent 55%),radial-gradient(1000px 800px at 70% 115%,rgba(240,185,120,.2),transparent 60%),#F2F4FA;display:flex;flex-direction:column}
+.k{font-size:24px;font-weight:600;color:#2B4FB8;letter-spacing:.02em;margin-bottom:10px}
+h1{font-size:58px;font-weight:650;letter-spacing:-.03em;line-height:1.05}
+.g{background:linear-gradient(115deg,#142046 10%,#2B4FB8 55%,#7B5BE0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:26px;color:#5E6779;margin-top:14px;max-width:1500px;line-height:1.35}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:28px;margin-top:36px}
+.row{display:flex;gap:22px;align-items:stretch}
+.c{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);border-radius:22px;padding:26px 26px;box-shadow:0 12px 40px rgba(40,50,120,.10);position:relative}
+.c h3{font-size:27px;font-weight:650;letter-spacing:-.01em;margin-bottom:10px}
+.c p,.c li{font-size:21px;color:#4A5366;line-height:1.4}
+.c ul{padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.n{position:absolute;top:-16px;left:-12px;width:42px;height:42px;border-radius:50%;background:#2B4FB8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:21px}
+.ar{align-self:center;font-size:44px;color:#6A4BD6;flex:none}
+.m{font-family:"JetBrains Mono","Fira Code","DejaVu Sans Mono",monospace}
+code{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:.88em;background:#E8ECF7;border-radius:6px;padding:1px 7px;color:#22305F}
+.band{border-radius:18px;padding:20px 28px;font-size:23px;background:linear-gradient(115deg,rgba(43,79,184,.10),rgba(123,91,224,.12));border:1px solid rgba(255,255,255,.9);color:#22305F}
+.band b{color:#121A28}
+.tag{display:inline-block;font-size:17px;font-weight:600;padding:4px 12px;border-radius:999px;background:#E6EBFA;color:#2B4FB8;margin:0 6px 6px 0}
+.ok{background:#E3F4EA;color:#1F7A4D}.warn{background:#FBEFE0;color:#9A5B12}.bad{background:#FBE7E6;color:#B23A34}
+.lane{font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7A83A0}
+.f1{flex:1}.f2{flex:2}
+.dim{color:#7A83A0}
+</style></head><body><div class="k">Why Terraform</div><h1>Infrastructure as code: <span class="g">what we gain</span></h1><div class="main"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px"><div class="c" style="padding:22px"><h3 style="font-size:24px">Full history</h3><p style="font-size:19px">Every resource and every setting it ever had is in git.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">Nothing changes silently</h3><p style="font-size:19px">Production only changes through a merge. The plan also shows drift if someone clicks in the console.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">Who, when, why</h3><p style="font-size:19px">Each change has an author, a reviewer, a date and a PR description.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">See it before it happens</h3><p style="font-size:19px">The plan on the PR lists exactly what will be created, changed or destroyed.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">Undo = revert</h3><p style="font-size:19px">Roll back an infrastructure change the same way as code.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">Reproducible</h3><p style="font-size:19px">Rebuild the project, or a second environment, from the code.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">AI through code, not the console</h3><p style="font-size:19px">Claude proposes Terraform in a PR; it never needs GCP credentials.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">One place to read everything</h3><p style="font-size:19px">The whole setup is text in one repo: easy for people and AI to understand.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">Smaller blast radius</h3><p style="font-size:19px">People don't need admin. Only CI, after review, can change things.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">Consistent by default</h3><p style="font-size:19px">Shared modules: every job gets the same naming, permissions and schedule setup.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">Docs that can't go stale</h3><p style="font-size:19px">The code is the inventory of what exists.</p></div><div class="c" style="padding:22px"><h3 style="font-size:24px">Cost in view</h3><p style="font-size:19px">The budget is in code, and each PR states the cost of anything new.</p></div></div></div></body></html>

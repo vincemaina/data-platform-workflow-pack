@@ -1,0 +1,181 @@
+# The semantic layer for sales: how to aggregate (measures), how tables relate (joins) and what things mean.
+# Row-level logic lives in dbt (marts); here only aggregation and business meaning. Ported from the demo's
+# sales.malloy. Prototype on made-up data.
+#
+# meta: format (currency | percent | decimal), target (the measure a dashboard compares with), lower_is_better.
+
+cubes:
+  - name: sales
+    title: Sales
+    description: >
+      Every order line from the website, stores and marketplaces, loaded from the shop's order system and cleaned by
+      the data team (dbt model fct_order_lines). Orders count on the day they were placed. Prototype: made-up data.
+    # Every line once per reporting currency; money measures convert with that currency's rate. Cube's queryRewrite
+    # (cube.js) always filters to exactly one currency (GBP unless the query picks another).
+    sql: >
+      SELECT l.*, fx.currency AS reporting_currency, fx.rate_from_gbp
+      FROM `mv-data-platform-prototype.marts.fct_order_lines` AS l
+      CROSS JOIN `mv-data-platform-prototype.marts.dim_currencies` AS fx
+
+    joins:
+      - name: products
+        relationship: many_to_one
+        sql: "{CUBE}.sku = {products}.sku"
+      - name: stores
+        relationship: many_to_one
+        sql: "{CUBE}.store_id = {stores}.store_id"
+
+    dimensions:
+      - name: order_line_id
+        sql: "CONCAT({CUBE}.order_line_id, '-', {CUBE}.reporting_currency)"
+        type: string
+        primary_key: true
+        public: false
+      - name: order_date
+        description: The day the order was placed.
+        sql: "TIMESTAMP({CUBE}.order_date)"
+        type: time
+        granularities:
+          - name: retail_week
+            title: Week (Sunday to Saturday)
+            interval: 1 week
+            origin: "2023-01-01" # a Sunday: weeks run Sunday to Saturday, as the business (and the Malloy model) counts them
+      - name: reporting_currency
+        description: Currency money is shown in (ECB rate from GBP, latest day). Always exactly one; GBP by default.
+        sql: reporting_currency
+        type: string
+        meta: {always_filter: GBP} # dashboards pick one; cube.js enforces GBP when nobody does
+      - name: order_id
+        description: The order the line belongs to, e.g. O0000001.
+        sql: order_id
+        type: string
+      - name: channel
+        description: "Where the order was placed: web, store or marketplace."
+        sql: "{stores.channel}"
+        type: string
+      - name: region
+        description: Region of the store or website the order was placed in. Not the customer's home region.
+        sql: "{stores.region}"
+        type: string
+      - name: store
+        description: Store, website or marketplace name.
+        sql: "{stores.store_name}"
+        type: string
+      - name: collection
+        description: Product collection.
+        sql: "{products.collection}"
+        type: string
+      - name: category
+        description: "Product category: jackets, boots, backpacks or tents."
+        sql: "{products.category}"
+        type: string
+      - name: tier
+        description: "Tier: Essential, Pro or Expedition."
+        sql: "{products.tier}"
+        type: string
+      - name: product
+        description: Product name.
+        sql: "{products.product_name}"
+        type: string
+      - name: order_status
+        description: completed, cancelled or refunded.
+        sql: order_status
+        type: string
+
+    # Sales measures count successful (completed) orders only: cancelled and refunded orders never became revenue.
+    measures:
+      - name: net_sales
+        title: Net sales
+        description: Net sales after discounts, excluding shipping and VAT, successful orders only. The headline sales number.
+        sql: "{CUBE}.net_sales_gbp * {CUBE}.rate_from_gbp"
+        type: sum
+        filters: [{sql: "{CUBE}.is_successful"}]
+        format: currency
+        meta: {format: currency, target: sales_targets.net_sales_target}
+      - name: gross_sales
+        description: Sales at list price before discounts, successful orders only.
+        sql: "{CUBE}.gross_sales_gbp * {CUBE}.rate_from_gbp"
+        type: sum
+        filters: [{sql: "{CUBE}.is_successful"}]
+        format: currency
+        meta: {format: currency}
+      - name: discount
+        description: Discount given on successful orders.
+        sql: "{CUBE}.discount_gbp * {CUBE}.rate_from_gbp"
+        type: sum
+        filters: [{sql: "{CUBE}.is_successful"}]
+        format: currency
+        meta: {format: currency}
+      - name: units
+        description: Units sold on successful orders.
+        sql: quantity
+        type: sum
+        filters: [{sql: "{CUBE}.is_successful"}]
+      - name: orders
+        description: Number of successful orders.
+        sql: order_id
+        type: count_distinct
+        filters: [{sql: "{CUBE}.is_successful"}]
+        meta: {target: sales_targets.orders_target}
+      - name: all_orders
+        description: Number of orders of any status, including cancelled and refunded.
+        sql: order_id
+        type: count_distinct
+      - name: active_customers
+        description: Distinct customers with a successful order.
+        sql: customer_id
+        type: count_distinct
+        filters: [{sql: "{CUBE}.is_successful"}]
+      - name: cancelled_orders
+        sql: order_id
+        type: count_distinct
+        filters: [{sql: "{CUBE}.order_status = 'cancelled'"}]
+        public: false
+      - name: refunded_orders
+        sql: order_id
+        type: count_distinct
+        filters: [{sql: "{CUBE}.order_status = 'refunded'"}]
+        public: false
+      - name: aov
+        title: Average order value
+        description: "Average order value: net sales per successful order."
+        sql: "{net_sales} / NULLIF({orders}, 0)"
+        type: number
+        format: currency
+        meta: {format: currency, target: sales_targets.aov_target}
+      - name: discount_rate
+        description: Discount as a share of gross sales.
+        sql: "{discount} / NULLIF({gross_sales}, 0)"
+        type: number
+        format: percent
+        meta: {format: percent, lower_is_better: true}
+      - name: cancellation_rate
+        description: Share of all orders that were cancelled.
+        sql: "{cancelled_orders} / NULLIF({all_orders}, 0)"
+        type: number
+        format: percent
+        meta: {format: percent, lower_is_better: true}
+      - name: refund_rate
+        description: Share of all orders that were refunded.
+        sql: "{refunded_orders} / NULLIF({all_orders}, 0)"
+        type: number
+        format: percent
+        meta: {format: percent, lower_is_better: true}
+      - name: units_per_order
+        description: Average units per successful order.
+        sql: "{units} / NULLIF({orders}, 0)"
+        type: number
+        meta: {format: decimal}
+
+    # Daily totals by store and currency, built in BigQuery (dataset cube_pre_aggregations), so dashboards read a few
+    # thousand rows instead of every order line. Additive measures only: counts of distinct orders can't be added
+    # up across days, so they're computed from the order lines. Rebuilt when dbt finishes (see dbt/run.sh).
+    pre_aggregations:
+      - name: daily_by_store
+        external: false
+        measures: [net_sales, gross_sales, discount, units]
+        dimensions: [reporting_currency, store, channel, region]
+        time_dimension: order_date
+        granularity: day
+        refresh_key:
+          every: 1 day

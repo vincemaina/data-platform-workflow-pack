@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=../.schema/sales.json
+# $schema: ../.schema/sales.json
+title: Product performance
+description: How collections, categories and tiers are selling.
+owner: Data team
+status: live
+viewers:
+  - group:product@example.com
+  - group:trading@example.com
+  - group:data@example.com
+pinned_for:
+  - group:product@example.com
+source: sales
+
+filters:
+  - field: order_date
+    label: Period
+    type: date
+    default: last_52_weeks
+  - field: collection
+  - field: category
+
+blocks:
+  - type: kpi
+    title: Units sold
+    measure: units
+    compare: last_year
+    trend: order_week
+    width: 4
+  - type: kpi
+    title: Units per order
+    measure: units_per_order
+    compare: last_year
+    trend: order_week
+    width: 4
+  - type: kpi
+    title: Net sales
+    measure: net_sales
+    compare: last_year
+    trend: order_week
+    width: 4
+
+  - type: line
+    title: Units by month
+    x: order_month
+    y: units
+    series: category
+    width: 12
+
+  - type: bar
+    title: Net sales by tier
+    x: tier
+    y: net_sales
+    series: category
+    width: 6
+  - type: bar
+    title: Discount rate by collection
+    x: collection
+    y: discount_rate
+    labels: true
+    width: 6
+
+  - type: table
+    title: Products
+    dimensions: [collection, category, tier]
+    measures: [net_sales, units, units_per_order, discount_rate]
+    width: 12

@@ -1,46 +1,58 @@
 # Data platform workflow pack
 
-Slides, videos and images for a talk about a data platform where **merging to `main` is the deployment**: infrastructure (Terraform), scheduled Python jobs, dbt, a semantic layer and dashboards-as-YAML all live in one repo, every pull request shows a plan or a live preview, and CI applies the change on merge.
+**For the Claude building the slides: start here.** This repo is an asset pack for a talk about a data platform where **merging to `main` is the deployment**. It contains screenshots, infographics, real code, and docs that explain what each asset shows and the story the presenter wants to tell. Use the assets directly, or use them as reference to build your own.
 
-Everything shown is a personal prototype on **made-up data** (a fictional outdoor gear shop: jackets, boots, backpacks and tents). No real company data, people or systems appear anywhere.
+Everything shown is a personal prototype on **made-up data** (a fictional outdoor gear shop). No real company data, people or systems appear.
 
-## Quick start
+## Read these first
 
-Open `slideshow.html` in a browser (keep the folder structure). Use ← → or space to move, F for fullscreen, and click a video to pause it. All media are 1920×1080.
+| Doc | What it's for |
+|---|---|
+| [docs/01-story-and-key-messages.md](docs/01-story-and-key-messages.md) | The brief: the messages the presenter wants to land, in their framing, plus a suggested arc |
+| [docs/02-flows.md](docs/02-flows.md) | Each flow step by step: which still shows what, and what's happening behind the scenes |
+| [docs/03-terraform.md](docs/03-terraform.md) | Terraform benefits in detail (version control, AI through code, security, and more) |
+| [docs/04-bi-tool.md](docs/04-bi-tool.md) | The BI site: click-to-YAML, AI-assisted not AI-dependent, the vibe-coded trade-off |
+| [docs/05-previews-and-agents.md](docs/05-previews-and-agents.md) | Previews on every PR (what exists, what's proposed) and reviewing AI agents' work |
+| [docs/06-facts-and-numbers.md](docs/06-facts-and-numbers.md) | Accurate numbers and wording to avoid |
+| [docs/07-more-infographic-ideas.md](docs/07-more-infographic-ideas.md) | Graphics not yet built that you could make |
 
-## What's in here
+## Assets
 
-### Videos (`videos/`, MP4, H.264, no audio)
-
-| File | Length | Shows |
-|---|---|---|
-| `python-job-flow.mp4` | 38s | Add a job as a folder → PR shows the Terraform plan → merge → CI builds and deploys → scheduled in Cloud Scheduler → first run succeeds |
-| `dashboard-flow.mp4` | 51s | Write a dashboard YAML → PR gets a preview link → check it on real data → merge → live for everyone |
-| `bi-edit-mode.mp4` | 24s | Local edit mode: retitle a KPI, drag to reorder, resize a chart; every change is written to the YAML |
-| `bi-ask-claude.mp4` | 31s | Select a chart and ask Claude ("show net sales instead of units, split by tier"); it edits the YAML and the chart updates |
-
-### Images (`images/`, PNG)
+All images are 1920×1080 PNG unless noted.
 
 | Folder | Contents |
 |---|---|
-| `gallery/` | One card per block type, the rendered chart beside the YAML that produces it: KPI, line, bar, stacked bar, pie, heatmap, treemap, table, text with live numbers, custom HTML block, statement (P&L) table |
-| `dashboards/` | Six full dashboards: weekly trading, sales mix, daily trading, product performance, basket health, store operations |
-| `repo/` | Repo structure: the whole monorepo, a job folder (`main.py` + `requirements.txt` + `job.yaml`), the dashboards folder, the infra folder |
-| `code/` | Code slides: a `job.yaml`, a whole dashboard YAML, a Terraform storage bucket |
-| `steps/` | Annotated stills: the Terraform add/remove steps (`tf-*`), the Python job steps (`job-*`), and Open in editor (`bi-1-open-in-editor.png`) |
+| `infographics/` | 15 diagrams: the workflow, architecture, behind-the-scenes of a job and a dashboard, vibe-coded vs reviewed, a small diff, Terraform benefits/history, AI access, security, three ways to edit, PR preview environments, agents and humans, PR sizes. HTML sources in `infographics/src/` |
+| `images/flows/` | Step-by-step stills of four flows: `python-job/` (8), `dashboard/` (10), `edit-mode/` (7), `ask-claude/` (6) |
+| `images/steps/` | Annotated summary stills: Terraform add/remove a bucket (`tf-*`), Python job (`job-*`), open in editor |
+| `images/repo/` | Repo structure: whole monorepo, a job folder with its files open, dashboards folder, infra folder |
+| `images/code/` | Code slides: a `job.yaml`, a whole dashboard YAML, a Terraform bucket |
+| `images/gallery/` | One card per chart type, rendered chart beside its YAML (11 types) |
+| `images/dashboards/` | Six full dashboards |
+| `code/` | The real source files, as text, for your own code slides: job folder, dashboards, Terraform (incl. the job module and WIF), CI workflows, a Cube metric file |
+| `videos/` | The original screen recordings (MP4, no audio). The presenter prefers the stills; use these only if a moving demo is wanted |
+| `slideshow.html` | A rough deck made while building the assets, for reference only. Not the presentation |
 
-## The slideshow, in order
+## Infographics index
 
-1. Title: merge to main is the deployment
-2. One repo for everything (`repo/01`)
-3. Infrastructure: add a file, merge, it exists; delete it, it's gone (`steps/tf-*`)
-4. A bucket as code (`code/03`), the infra folder (`repo/04`)
-5. A job is a folder (`repo/02`), its `job.yaml` (`code/01`), then the Python job video
-6. A dashboard is a YAML file (`repo/03`), a whole dashboard (`code/02`), then the dashboard video
-7. Editing dashboards locally: edit mode video, Ask Claude video, Open in editor still
-8. What we get
-9. Appendix: every chart type with its YAML (`gallery/`), and whole dashboards (`dashboards/`)
+| File | Message |
+|---|---|
+| 01-merge-to-main | The five-step workflow; every change leaves a trail |
+| 02-architecture | Repo folders → what they become in GCP; the data path |
+| 03-job-behind-the-scenes | A folder becomes a scheduled job: plan on PR, build + apply on merge |
+| 04-dashboard-behind-the-scenes | A dashboard is a file; a PR is its preview |
+| 05-two-layers | Vibe-code the platform, review what matters |
+| 06-a-small-change | A 5-line YAML diff with the chart before and after |
+| 07-terraform-benefits | 12 benefits of infrastructure as code |
+| 08-terraform-history | `git log -- infra/`: every resource has a history |
+| 09-ai-access | AI changes infra through code and review, not credentials |
+| 10-ai-reads-text | LLMs read text: the repo vs dozens of gcloud calls |
+| 11-security | Fewer people with access; a compromised account can only open a PR |
+| 12-three-ways-to-edit | Edit mode, open in editor, Ask Claude: one YAML result |
+| 13-preview-environments | Proposal: whole-pipeline preview per PR, cleaned up on merge |
+| 14-agents-and-humans | Agents write changes, humans spec and review |
+| 15-pr-sizes | Real PR sizes: most are one file and under 100 lines |
 
-## Using the assets elsewhere
+## Privacy
 
-Every image and video stands alone, so you can drop them straight into Google Slides, PowerPoint or Keynote. The gallery, repo and code images have their titles built in. The videos have a step bar across the top showing where you are in the flow.
+Account details in the screenshots are replaced with a placeholder ("Alex Morgan", "Trading lead"). The prototype's GitHub username, profile photo and Google Cloud project ID are visible in some GitHub and console screenshots.
