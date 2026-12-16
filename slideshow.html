@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Data platform: merge to main is the deployment</title>
+<style>
+  :root { --ink:#121A28; --muted:#5E6779; --blue:#2B4FB8; --violet:#6A4BD6; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; font-family: Geist, Inter, "Segoe UI", system-ui, sans-serif; color: var(--ink);
+    background: radial-gradient(1100px 700px at 8% -10%, rgba(110,130,255,.30), transparent 60%),
+                radial-gradient(900px 600px at 105% 5%, rgba(190,140,255,.22), transparent 55%),
+                radial-gradient(1000px 800px at 70% 115%, rgba(240,185,120,.22), transparent 60%), #F2F4FA; }
+  .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 5vh 6vw;
+    opacity: 0; transform: translateY(14px); transition: opacity .45s ease, transform .45s ease; pointer-events: none; }
+  .slide.on { opacity: 1; transform: none; pointer-events: auto; }
+  .kicker { font-size: 1.6vw; font-weight: 600; letter-spacing: .02em; color: var(--blue); margin-bottom: 1.4vh; }
+  h1 { font-size: 5.6vw; font-weight: 600; letter-spacing: -.035em; line-height: 1.02; max-width: 16ch; }
+  h2 { font-size: 3vw; font-weight: 600; letter-spacing: -.025em; line-height: 1.1; }
+  .grad { background: linear-gradient(115deg, #142046 10%, #2B4FB8 55%, #7B5BE0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-size: 1.9vw; color: var(--muted); margin-top: 3vh; max-width: 50ch; line-height: 1.35; }
+  .flow { display: flex; gap: 1.2vw; align-items: center; margin-top: 6vh; flex-wrap: wrap; }
+  .pill { padding: 1.6vh 1.6vw; border-radius: 18px; background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.8);
+    backdrop-filter: blur(20px); box-shadow: 0 10px 40px rgba(40,50,120,.10); font-size: 1.7vw; font-weight: 600; }
+  .pill small { display: block; font-size: 1.05vw; font-weight: 400; color: var(--muted); margin-top: .5vh; }
+  .arrow { font-size: 2vw; color: var(--violet); }
+  .video { padding: 3.5vh 4vw; }
+  .video header { display: flex; align-items: baseline; gap: 1.4vw; margin-bottom: 2vh; }
+  .video header p { font-size: 1.5vw; color: var(--muted); }
+  .frame { flex: 1; min-height: 0; display: flex; justify-content: center; }
+  .frame img { height: 100%; max-width: 100%; object-fit: contain; border-radius: 16px; box-shadow: 0 30px 80px rgba(30,40,110,.25); }
+  video { height: 100%; max-width: 100%; aspect-ratio: 16/9; border-radius: 16px; background: #fff;
+    box-shadow: 0 30px 80px rgba(30,40,110,.25), 0 0 0 1px rgba(255,255,255,.7); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6vw; margin-top: 5vh; }
+  .grid .pill { font-size: 1.6vw; padding: 3vh 1.6vw; }
+  .grid .pill b { display: block; font-size: 2.6vw; margin-bottom: 1vh; }
+  .tf h2 { margin-bottom: 3.5vh; }
+  .tf { padding-top: 3vh; padding-bottom: 6vh; }
+  .trow { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vh 1.6vw; align-items: stretch; }
+  .trow .tcard { flex-direction: row; align-items: center; gap: 1.4vw; }
+  .trow .tt { flex: 0 0 14.5vw; }
+  .trow.small .tcard { flex-direction: column; align-items: stretch; }
+  .trow.small .ti, .trow.small .tt { flex: none; }
+  .trow.small { align-items: start; }
+  .trow.small { grid-template-columns: .7fr 1.3fr 1.6fr; margin-top: 3vh; align-items: center; }
+  .tcard { background: rgba(255,255,255,.65); border: 1px solid rgba(255,255,255,.9); border-radius: 18px; padding: 1.6vh 1.2vw; box-shadow: 0 10px 40px rgba(40,50,120,.10); display: flex; flex-direction: column; gap: 1.2vh; position: relative; }
+  .tn { position: absolute; top: -1.4vh; left: -0.6vw; width: 2.4vw; height: 2.4vw; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 1.2vw; }
+  .tn:empty { display: none; }
+  .tt { font-size: 1.45vw; font-weight: 600; }
+  .tt small { display: block; font-size: 1vw; font-weight: 400; color: var(--muted); }
+  .ti { flex: 1; display: flex; align-items: center; background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #e3e7f0; }
+  .ti { padding: 1vh .6vw; }
+  .ti img { width: 100%; display: block; }
+  .tlabel { font-size: 1.6vw; color: var(--muted); }
+  .tlabel b { color: var(--ink); }
+  .hint { position: fixed; bottom: 2vh; right: 2vw; font-size: 12px; color: var(--muted); opacity: .7; }
+  .dots { position: fixed; bottom: 2.2vh; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(43,79,184,.25); }
+  .dots i.on { background: var(--blue); width: 22px; border-radius: 4px; }
+  .full { padding: 2.5vh 3vw 5vh; }
+  .full .frame img { box-shadow: 0 20px 60px rgba(30,40,110,.18); }
+  .divider h1 { max-width: 22ch; }
+</style></head>
+<body>
+
+<section class="slide">
+  <div class="kicker">The data platform, next</div>
+  <h1><span class="grad">Merge to main</span> is the deployment.</h1>
+  <p class="sub">Infrastructure, pipelines and dashboards live in one repo. You change code, a PR shows exactly what will happen, and merging makes it so.</p>
+  <div class="flow">
+    <div class="pill">Write code<small>Terraform, dbt, YAML</small></div><span class="arrow">→</span>
+    <div class="pill">Pull request<small>plan &amp; preview, automatically</small></div><span class="arrow">→</span>
+    <div class="pill">Merge<small>after review</small></div><span class="arrow">→</span>
+    <div class="pill">CI deploys<small>no console clicking</small></div>
+  </div>
+</section>
+<section class="slide full"><div class="frame"><img src="images/repo/01-monorepo.png" alt="The monorepo layout"></div></section>
+<section class="slide tf">
+  <div class="kicker">Infrastructure</div>
+  <h2>Add a file, merge it, <span class="grad">and it exists in GCP</span></h2>
+  <div class="trow">
+    <div class="tcard"><div class="tn">1</div><div class="tt">Write the code<small>26 lines of Terraform</small></div><div class="ti"><img src="images/steps/tf-1-code.png"></div></div>
+    <div class="tcard"><div class="tn">2</div><div class="tt">PR shows the plan<small>exactly what will change</small></div><div class="ti"><img src="images/steps/tf-2-plan.png"></div></div>
+    <div class="tcard"><div class="tn">3</div><div class="tt">Merge: CI applies it<small>no console clicking</small></div><div class="ti"><img src="images/steps/tf-3-apply.png"></div></div>
+    <div class="tcard"><div class="tn">4</div><div class="tt">Live in GCP<small>a minute later</small></div><div class="ti"><img src="images/steps/tf-4-live.png"></div></div>
+  </div>
+  <div class="trow small">
+    <div class="tlabel">And to remove it, <b>delete the code</b>:</div>
+    <div class="tcard"><div class="tn"></div><div class="tt">The plan says it will be destroyed<small></small></div><div class="ti"><img src="images/steps/tf-5-destroy.png"></div></div>
+    <div class="tcard"><div class="tn"></div><div class="tt">After merge, it's gone<small>nothing left to clean up</small></div><div class="ti"><img src="images/steps/tf-6-gone.png"></div></div>
+  </div>
+</section>
+<section class="slide full"><div class="frame"><img src="images/code/03-terraform-bucket.png" alt="A storage bucket in Terraform"></div></section>
+<section class="slide full"><div class="frame"><img src="images/repo/04-infra-folder.png" alt="The infra folder"></div></section>
+<section class="slide full"><div class="frame"><img src="images/repo/02-jobs-folder.png" alt="A job is a folder"></div></section>
+<section class="slide full"><div class="frame"><img src="images/code/01-job-yaml.png" alt="job.yaml"></div></section>
+<section class="slide video">
+  <header><h2>Python jobs: <span class="grad">add a folder, not a ticket</span></h2><p>Code + a 10-line job.yaml. Terraform creates the permissions, the Cloud Run job and the schedule.</p></header>
+  <div class="frame"><video src="videos/python-job-flow.mp4" muted playsinline preload="auto"></video></div>
+</section>
+<section class="slide full"><div class="frame"><img src="images/repo/03-dashboards-folder.png" alt="The dashboards folder"></div></section>
+<section class="slide full"><div class="frame"><img src="images/code/02-dashboard-yaml.png" alt="A whole dashboard in YAML"></div></section>
+<section class="slide video">
+  <header><h2>Dashboards: <span class="grad">a YAML file</span></h2><p>Every PR gets a live preview on real data, and merging publishes it.</p></header>
+  <div class="frame"><video src="videos/dashboard-flow.mp4" muted playsinline preload="auto"></video></div>
+</section>
+<section class="slide">
+  <div class="kicker">Editing dashboards, locally</div>
+  <h1>Change a dashboard <span class="grad">without hand-writing YAML.</span></h1>
+  <p class="sub">On a data person's machine, the BI site becomes an editor. Every change still lands in the YAML, so it goes through the same PR, preview and merge.</p>
+  <div class="flow">
+    <div class="pill">Point and drag<small>change, move, resize</small></div>
+    <div class="pill">Ask Claude<small>select a chart, say what to change</small></div>
+    <div class="pill">Open in editor<small>jump to the exact lines</small></div>
+  </div>
+</section>
+<section class="slide video">
+  <header><h2>Edit mode: <span class="grad">click, drag, resize</span></h2><p>Each change is written to the dashboard's YAML as you go.</p></header>
+  <div class="frame"><video src="videos/bi-edit-mode.mp4" muted playsinline preload="auto"></video></div>
+</section>
+<section class="slide video">
+  <header><h2>Point at it and <span class="grad">ask Claude</span></h2><p>Claude Code edits only the dashboard file, and the same check as CI runs.</p></header>
+  <div class="frame"><video src="videos/bi-ask-claude.mp4" muted playsinline preload="auto"></video></div>
+</section>
+<section class="slide video">
+  <header><h2>Open in editor: <span class="grad">straight to the lines</span></h2><p>For when you'd rather type it yourself.</p></header>
+  <div class="frame"><img src="images/steps/bi-1-open-in-editor.png" alt="A selected chart, and Neovim open at that chart's lines in the YAML"></div>
+</section>
+<section class="slide">
+  <div class="kicker">What we get</div>
+  <h1>Every change <span class="grad">reviewed, previewed, reversible.</span></h1>
+  <div class="grid">
+    <div class="pill"><b>See it first</b>Plans and previews on every PR, before anything changes.</div>
+    <div class="pill"><b>One history</b>Who changed what, when and why: it's all in git.</div>
+    <div class="pill"><b>Undo = revert</b>Roll back a bucket or a dashboard the same way.</div>
+    <div class="pill"><b>No keys</b>CI signs in with short-lived identity, and nobody holds admin.</div>
+    <div class="pill"><b>Costs ≈ £0 idle</b>Everything scales to zero.</div>
+    <div class="pill"><b>Handover-ready</b>Each step is written down as a runbook.</div>
+  </div>
+</section>
+<section class="slide divider"><div class="kicker">Appendix</div><h1>Every chart type, <span class="grad">and the YAML behind it.</span></h1><p class="sub">Each block below is a few lines in a dashboard file. No SQL: blocks name metrics from the semantic layer. Made-up data from a fictional outdoor store.</p></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/01-kpi.png" alt="kpi block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/02-line.png" alt="line block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/03-bar.png" alt="bar block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/04-stacked-bar.png" alt="stacked-bar block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/05-pie.png" alt="pie block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/06-heatmap.png" alt="heatmap block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/07-treemap.png" alt="treemap block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/08-table.png" alt="table block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/09-text.png" alt="text block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/10-html.png" alt="html block and its YAML"></div></section>
+<section class="slide full"><div class="frame"><img src="images/gallery/11-statement.png" alt="statement block and its YAML"></div></section>
+<section class="slide divider"><div class="kicker">Appendix</div><h1>Whole dashboards, <span class="grad">as people see them.</span></h1></section>
+<section class="slide full"><div class="frame"><img src="images/dashboards/01-weekly-trading.png" alt="weekly-trading dashboard"></div></section>
+<section class="slide full"><div class="frame"><img src="images/dashboards/02-sales-mix.png" alt="sales-mix dashboard"></div></section>
+<section class="slide full"><div class="frame"><img src="images/dashboards/03-daily-trading.png" alt="daily-trading dashboard"></div></section>
+<section class="slide full"><div class="frame"><img src="images/dashboards/04-product-performance.png" alt="product-performance dashboard"></div></section>
+<section class="slide full"><div class="frame"><img src="images/dashboards/05-basket-health.png" alt="basket-health dashboard"></div></section>
+<section class="slide full"><div class="frame"><img src="images/dashboards/06-store-operations.png" alt="store-operations dashboard"></div></section>
+
+<div class="dots"></div>
+<div class="hint">← → or space · F fullscreen · click a video to pause</div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  const dots = document.querySelector('.dots');
+  slides.forEach(() => dots.appendChild(document.createElement('i')));
+  let i = Math.max(0, Math.min(slides.length - 1, +(location.hash.slice(1) || 1) - 1));
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => {
+      s.classList.toggle('on', k === i);
+      const v = s.querySelector('video');
+      if (v) { if (k === i) { v.currentTime = 0; v.play(); } else v.pause(); }
+    });
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    if (e.key === 'r') { const v = slides[i].querySelector('video'); if (v) { v.currentTime = 0; v.play(); } }
+  });
+  document.querySelectorAll('video').forEach(v => v.addEventListener('click', () => v.paused ? v.play() : v.pause()));
+  show(i);
+</script>
+</body></html>
