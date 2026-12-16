@@ -4,6 +4,62 @@
 
 Everything shown is a personal prototype on **made-up data** (a fictional outdoor gear shop). No real company data, people or systems appear.
 
+## Diagrams at a glance
+
+All 13 are SVG files in [`diagrams/`](diagrams/) (Mermaid sources in `diagrams/mermaid/`).
+
+### Merge to main
+
+![Merge to main](diagrams/01-merge-to-main.svg)
+
+### Architecture
+
+![Architecture](diagrams/02-architecture.svg)
+
+### Sequence new job
+
+![Sequence new job](diagrams/03-sequence-new-job.svg)
+
+### Sequence dashboard preview
+
+![Sequence dashboard preview](diagrams/04-sequence-dashboard-preview.svg)
+
+### Sequence ask claude
+
+![Sequence ask claude](diagrams/05-sequence-ask-claude.svg)
+
+### State change lifecycle
+
+![State change lifecycle](diagrams/06-state-change-lifecycle.svg)
+
+### Ai access before after
+
+![Ai access before after](diagrams/07-ai-access-before-after.svg)
+
+### Security trust boundaries
+
+![Security trust boundaries](diagrams/08-security-trust-boundaries.svg)
+
+### Sequence preview environment
+
+![Sequence preview environment](diagrams/09-sequence-preview-environment.svg)
+
+### Swimlane agents and humans
+
+![Swimlane agents and humans](diagrams/10-swimlane-agents-and-humans.svg)
+
+### Two layers
+
+![Two layers](diagrams/11-two-layers.svg)
+
+### Lineage one number
+
+![Lineage one number](diagrams/12-lineage-one-number.svg)
+
+### Job yaml to resources
+
+![Job yaml to resources](diagrams/13-job-yaml-to-resources.svg)
+
 ## Read these first
 
 | Doc | What it's for |
