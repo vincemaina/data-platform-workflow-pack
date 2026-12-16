@@ -1,0 +1,15 @@
+sequenceDiagram
+  actor U as You
+  participant Iris as Iris (local dev)
+  participant CC as Claude Code (local)
+  participant F as dashboard YAML
+  participant Chk as Validator (same as CI)
+  U->>Iris: select "Units by month"
+  U->>Iris: "Show net sales instead of units, split by tier"
+  Iris->>CC: request + file + the block's exact lines
+  CC->>F: edit only this file
+  CC->>Chk: run the check
+  Chk-->>CC: pass
+  Iris->>F: reload
+  Iris-->>U: chart updates
+  Note over U,Chk: Then git diff, PR, preview, review, merge. Without Claude, "Open in editor" jumps to the same lines.

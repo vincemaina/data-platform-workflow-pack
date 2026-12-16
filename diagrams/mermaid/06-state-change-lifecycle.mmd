@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> Branch
+  Branch --> PROpen: open PR
+  PROpen --> InReview: checks pass (plan, tests, preview)
+  InReview --> PROpen: push fixes
+  InReview --> Closed: reject
+  InReview --> Merged: approve
+  Merged --> Deployed: CI applies
+  Deployed --> Reverted: undo (new PR)
+  Deployed --> [*]
+  Closed --> [*]

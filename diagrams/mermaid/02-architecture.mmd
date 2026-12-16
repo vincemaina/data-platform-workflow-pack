@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph Repo[The repo]
+    infra[infra/ Terraform]
+    jobs[jobs/ Python]
+    dbt[dbt/ SQL]
+    cube[cube/ metrics YAML]
+    dash[dashboards/ YAML]
+    access[access/ groups]
+  end
+  subgraph GCP[Google Cloud]
+    RJ[Cloud Run jobs + Scheduler]
+    BQ[(BigQuery<br/>raw → staging → marts)]
+    DBTJ[dbt Cloud Run job]
+    CUBE[Cube semantic layer]
+    IRIS[Iris BI site<br/>behind Google sign-in]
+  end
+  infra -. terraform apply .-> GCP
+  jobs -- image per job --> RJ -- load raw --> BQ
+  dbt -- models --> DBTJ -- build --> BQ
+  cube -- metrics --> CUBE -- queries --> BQ
+  dash -- read from git --> IRIS
+  access -- who sees what --> IRIS
+  IRIS --> CUBE

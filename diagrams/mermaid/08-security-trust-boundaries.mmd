@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph People
+    DP[Data people]
+    AG[AI agents]
+    BAD[Compromised account]
+  end
+  subgraph GitHub
+    PR[Pull request<br/>plan + preview]
+    BP{Branch protection<br/>PR + approval}
+    GA[GitHub Actions]
+  end
+  subgraph GCP[Google Cloud]
+    WIF[Workload Identity Federation<br/>this repo only, no keys]
+    PLAN[tf-plan: read-only]
+    APPLY[tf-apply: main only]
+    RES[(Resources)]
+  end
+  DP --> PR
+  AG --> PR
+  BAD -. at most .-> PR
+  PR --> BP -- approved + merged --> GA -- short-lived token --> WIF
+  WIF --> PLAN
+  WIF --> APPLY --> RES
+  BAD -. no standing admin .-x RES

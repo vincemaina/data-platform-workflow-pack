@@ -1,0 +1,2 @@
+flowchart LR
+  SRC[Shop orders, made-up] --> JOB[jobs/mock_shop] --> RAW[(raw_shop.order_lines)] --> STG[stg_shop__order_lines] --> FCT[fct_order_lines] --> MET[Cube metric: net_sales] --> BLK[Dashboard block: Net sales by month]

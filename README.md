@@ -18,18 +18,20 @@ Everything shown is a personal prototype on **made-up data** (a fictional outdoo
 
 ## Assets
 
-All images are 1920×1080 PNG unless noted.
+Prefer `diagrams/` (SVG) for flows and `snippets/` (text) for code; the PNGs are there when a finished picture is easier.
 
 | Folder | Contents |
 |---|---|
-| `infographics/` | 15 diagrams: the workflow, architecture, behind-the-scenes of a job and a dashboard, vibe-coded vs reviewed, a small diff, Terraform benefits/history, AI access, security, three ways to edit, PR preview environments, agents and humans, PR sizes. HTML sources in `infographics/src/` |
+| `diagrams/` | **13 SVG diagrams** (flowcharts, sequence diagrams, a state diagram, swimlane, trust boundaries, lineage, mappings), each with an editable **Mermaid** source. Best for flows. See [diagrams/README.md](diagrams/README.md) |
+| `snippets/` | **14 text code snippets** in markdown, short and real, each with a note on what it's good for: job folder, job code, every dashboard block type, a whole dashboard, a small diff, Terraform + plan output, the job module, the same job done by hand with gcloud (for contrast), CI, keyless sign-in, the preview comment, a metric definition, infra history, Ask Claude. See [snippets/README.md](snippets/README.md) |
+| `infographics/` | 15 slide-style PNG summaries (1920×1080, HTML sources in `src/`): the workflow, architecture, behind-the-scenes of a job and a dashboard, vibe-coded vs reviewed, a small diff, Terraform benefits/history, AI access, security, three ways to edit, PR preview environments, agents and humans, PR sizes. HTML sources in `infographics/src/` |
 | `images/flows/` | Step-by-step stills of four flows: `python-job/` (8), `dashboard/` (10), `edit-mode/` (7), `ask-claude/` (6) |
 | `images/steps/` | Annotated summary stills: Terraform add/remove a bucket (`tf-*`), Python job (`job-*`), open in editor |
 | `images/repo/` | Repo structure: whole monorepo, a job folder with its files open, dashboards folder, infra folder |
-| `images/code/` | Code slides: a `job.yaml`, a whole dashboard YAML, a Terraform bucket |
+| `images/code/` | Code as pictures (a `job.yaml`, a whole dashboard YAML, a Terraform bucket). Prefer `snippets/` for text |
 | `images/gallery/` | One card per chart type, rendered chart beside its YAML (11 types) |
 | `images/dashboards/` | Six full dashboards |
-| `code/` | The real source files, as text, for your own code slides: job folder, dashboards, Terraform (incl. the job module and WIF), CI workflows, a Cube metric file |
+| `code/` | The full real source files the snippets come from: job folder, dashboards, Terraform (incl. the job module and WIF), CI workflows, a Cube metric file |
 | `videos/` | The original screen recordings (MP4, no audio). The presenter prefers the stills; use these only if a moving demo is wanted |
 | `slideshow.html` | A rough deck made while building the assets, for reference only. Not the presentation |
 

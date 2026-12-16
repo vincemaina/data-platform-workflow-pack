@@ -1,0 +1,12 @@
+flowchart LR
+  W[Write<br/>person or AI agent] --> PR[Open a PR]
+  subgraph Auto[Automatic, on every PR]
+    P[Terraform plan]
+    D[dbt build + tests]
+    V[Dashboard preview link]
+    C[Validator]
+  end
+  PR --> Auto --> R{Human review}
+  R -- changes requested --> W
+  R -- approved --> M[Merge to main] --> CI[CI deploys<br/>build + apply, no keys] --> L[Live<br/>exactly as previewed]
+  L -. undo = revert, same path .-> W

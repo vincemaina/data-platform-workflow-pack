@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor Dev as Author (person or agent)
+  participant CI
+  participant Env as PR environment (dataset pr_123)
+  actor Rev as Reviewer
+  participant Prod as Production
+  Dev->>CI: open PR (dbt model + metric + dashboard)
+  CI->>Env: dbt build into pr_123 from the same raw data
+  CI->>Env: point metrics + preview link at pr_123
+  CI-->>Rev: comment one link
+  Rev->>Env: see the real end result
+  Rev->>CI: approve
+  Note over CI: merge
+  CI->>Prod: run the same code on main
+  CI->>Env: delete pr_123
+  Note over Env,Prod: Production matches the preview 1:1. Idle cost about zero.

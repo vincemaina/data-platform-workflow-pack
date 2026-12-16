@@ -1,6 +1,6 @@
 # More graphics you could build
 
-The infographics in `infographics/` are HTML (sources in `infographics/src/`, 1920×1080, plain CSS, no build) rendered to PNG. Edit the HTML and re-screenshot, or rebuild them in your own style. Ideas not yet built:
+Flow-type diagrams are in `diagrams/` as SVG with Mermaid sources; the easiest way to make a new one is to write Mermaid. The slide-style infographics in `infographics/` are HTML (sources in `infographics/src/`, 1920×1080, plain CSS, no build) rendered to PNG. Edit the HTML and re-screenshot, or rebuild them in your own style. Ideas not yet built:
 
 1. **Today vs proposed, side by side.** Two swimlanes for the same small dashboard change: today's steps (you know these) vs write YAML → PR with preview → approve → merge. Count the steps and hand-offs.
 2. **"Where can a change go wrong?"** Today: unreviewed console changes, local-only previews, large diffs. Proposed: each risk mapped to the control that catches it (plan, preview, validator, review, revert).

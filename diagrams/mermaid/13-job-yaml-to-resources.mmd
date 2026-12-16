@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph Y[jobs/bank_holidays/job.yaml]
+    d[description]
+    s[schedule + timezone]
+    e[env]
+    w[bigquery_write_datasets: raw]
+    n[folder name]
+  end
+  d --> RJ[Cloud Run job]
+  e --> RJ
+  s --> SCH[Cloud Scheduler trigger]
+  w --> IAM[Write permission on raw only]
+  n --> SA[Service account job-bank-holidays]
+  n --> IMG[Container image built by CI]
+  IMG --> RJ

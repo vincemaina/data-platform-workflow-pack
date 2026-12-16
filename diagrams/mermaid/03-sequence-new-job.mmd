@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor Dev as Author (person or agent)
+  participant GH as GitHub
+  participant CI as CI (GitHub Actions)
+  actor Rev as Reviewer
+  participant TF as Terraform
+  participant GCP as Google Cloud
+  Dev->>GH: push jobs/bank_holidays/ (main.py, requirements.txt, job.yaml), open PR
+  GH->>CI: PR opened
+  CI->>TF: terraform plan (read-only identity)
+  TF-->>CI: 6 to add
+  CI-->>GH: comment the plan on the PR
+  Rev->>GH: read code + plan, approve
+  Note over GH: merge to main
+  GH->>CI: push to main
+  CI->>GCP: build image (tag = folder commit), push to Artifact Registry
+  CI->>TF: terraform apply (main-only identity, short-lived token)
+  TF->>GCP: service account, write access to raw only, Cloud Run job, schedule
+  Note over TF,GCP: Mondays 06:00: Scheduler runs the job, loads raw.bank_holidays

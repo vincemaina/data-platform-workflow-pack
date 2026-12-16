@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph Human
+    S[Write the spec]
+    R{Review: small diff + preview}
+  end
+  subgraph Agent[AI agent]
+    C[Make the change, open a PR]
+  end
+  subgraph CI
+    E[Plan, tests, live preview]
+    D[Deploy exactly as previewed]
+  end
+  S --> C --> E --> R
+  R -- approve --> D
+  R -. request changes .-> C

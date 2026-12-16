@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph Vibe[Built fast with AI]
+    APP[Iris BI site app<br/>~6k lines JS, judged by testing and use]
+  end
+  subgraph Reviewed[Reviewed line by line]
+    D[Dashboards YAML]
+    M[Metrics: Cube]
+    S[Models: dbt SQL + tests]
+    T[Infrastructure: Terraform]
+    A[Access groups]
+  end
+  APP -- reads --> D
+  APP -- queries --> M
+  APP -- checks --> A
+  M --> S

@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor Dev as Author
+  participant GH as GitHub
+  participant CI as CI
+  actor Rev as Reviewer
+  participant Iris as Iris BI site
+  participant Cube as Cube (metrics)
+  participant BQ as BigQuery
+  Dev->>GH: push dashboards/product/range-review.yaml, open PR
+  GH->>CI: PR opened
+  CI-->>GH: comment preview link (?ref=branch), validator passes
+  Rev->>Iris: open preview link
+  Iris->>GH: read YAML from the branch (GitHub App)
+  Iris->>Cube: ask for the named metrics
+  Cube->>BQ: query marts
+  Iris-->>Rev: the real dashboard on real data
+  Rev->>GH: approve
+  Note over GH: merge to main
+  Iris->>GH: re-read main (within ~30 s)
+  Note over Iris,BQ: Live for everyone. Access is always read from main.

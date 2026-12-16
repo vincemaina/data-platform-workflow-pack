@@ -1,0 +1,7 @@
+flowchart LR
+  subgraph Before[Before: AI uses the cloud directly]
+    A1[Claude] -- runs commands --> G1[gcloud CLI<br/>with your login] -- API calls --> C1[Google Cloud<br/>changed immediately]
+  end
+  subgraph After[After: AI works through code and review]
+    A2[Claude edits files] --> P[Pull request] --> PL[Plan + preview] --> H{Human review} -- approve --> CI[CI, short-lived identity] --> C2[Google Cloud<br/>changed as planned]
+  end
